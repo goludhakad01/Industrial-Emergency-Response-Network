@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Factory Dashboard | Industrial Emergency Response Network</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="22" height="22"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" /></svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">IERN Dispatch</span>
+          <span class="brand-sub">Industrial Network</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Navigation</div>
+        <a href="index.html" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          Home
+        </a>
+        <a href="factory-dashboard.html" class="nav-link active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20h20"/><path d="M4 20V8l6 4V8l6 4V4h4v16"/></svg>
+          Factory Dashboard
+        </a>
+        <a href="technician-dashboard.html" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          Technician Dashboard
+        </a>
+        <div class="nav-section-label">Emergency Operations</div>
+        <a href="emergency-request.html" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Emergency Request
+        </a>
+        <a href="matching-results.html" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Matching Results
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span><span class="status-dot"></span>Plant Operations</span>
+        <span>v1.0</span>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <span class="page-title">Factory Owner Dashboard</span>
+        </div>
+        <div class="topbar-right">
+          <a href="emergency-request.html" class="btn btn-danger btn-sm">+ New Emergency Request</a>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="stats-grid" id="factoryStats"></section>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">All Plant Breakdown Requests</h2>
+            <select id="statusFilter" style="width:auto;">
+              <option value="ALL">All Statuses</option>
+              <option value="Open">Open</option>
+              <option value="Dispatched">Dispatched</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Factory &amp; Location</th>
+                  <th>Machine / Equipment</th>
+                  <th>Severity</th>
+                  <th>Assigned Tech</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="factoryRequestsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function renderFactoryDashboard() {
+      const requests = getRequests();
+      const techs = getTechnicians();
+      const filter = document.getElementById("statusFilter").value;
+
+      const openCount = requests.filter(r => r.status === "Open").length;
+      const dispatchedCount = requests.filter(r => r.status === "Dispatched" || r.status === "In Progress").length;
+      const resolvedCount = requests.filter(r => r.status === "Resolved").length;
+
+      document.getElementById("factoryStats").innerHTML = `
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Total Requests</div>
+            <div class="stat-value">${requests.length}</div>
+            <div class="stat-sub">Logged in LocalStorage</div>
+          </div>
+          <div class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></div>
+        </div>
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Open / Unassigned</div>
+            <div class="stat-value">${openCount}</div>
+            <div class="stat-sub">Needs technician match</div>
+          </div>
+          <div class="stat-icon red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+        </div>
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Active Dispatches</div>
+            <div class="stat-value">${dispatchedCount}</div>
+            <div class="stat-sub">Technicians en route / on-site</div>
+          </div>
+          <div class="stat-icon amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        </div>
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Resolved</div>
+            <div class="stat-value">${resolvedCount}</div>
+            <div class="stat-sub">Production restored</div>
+          </div>
+          <div class="stat-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><polyline points="20 6 9 17 4 12"/></svg></div>
+        </div>
+      `;
+
+      const filtered = filter === "ALL" ? requests : requests.filter(r => r.status === filter);
+      const tbody = document.getElementById("factoryRequestsTable");
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#64748b; padding:2rem;">No requests match the selected filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => {
+        const tech = techs.find(t => t.id === r.assignedTechId);
+        return `
+          <tr>
+            <td><strong>${r.id}</strong></td>
+            <td>
+              <div><strong>${r.factoryName}</strong></div>
+              <div style="font-size:0.78rem; color:#64748b;">${r.location}</div>
+            </td>
+            <td>
+              <div>${r.machineModel}</div>
+              <div style="font-size:0.78rem; color:#64748b;">${r.equipmentType}</div>
+            </td>
+            <td>${getSeverityBadge(r.severity)}</td>
+            <td>${tech ? tech.name : '<span style="color:#94a3b8;">Unassigned</span>'}</td>
+            <td>${getStatusBadge(r.status)}</td>
+            <td>
+              <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm" onclick="findMatch('${r.id}')">Find Tech</button>
+                ${r.status !== "Resolved" ? `<button class="btn btn-outline btn-sm" onclick="markResolved('${r.id}')">Resolve</button>` : ""}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function findMatch(reqId) {
+      setActiveRequestId(reqId);
+      window.location.href = "matching-results.html";
+    }
+
+    function markResolved(reqId) {
+      updateRequestStatus(reqId, "Resolved");
+      showToast(`Request ${reqId} marked as Resolved.`);
+      renderFactoryDashboard();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("statusFilter").addEventListener("change", renderFactoryDashboard);
+      renderFactoryDashboard();
+    });
+  </script>
+</body>
+</html>
